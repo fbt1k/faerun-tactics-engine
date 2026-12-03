@@ -25,19 +25,28 @@ public abstract class Combatant {
     protected int maxHealth;
     protected int currentHealth;
     protected int armorClass;
+    protected int speed;
 
     protected final Map<Stats, Integer> stats = new HashMap<>();
+    protected final ActionEconomy actionEconomy;
 
-    public Combatant(String name, int maxHealth, int armorClass) {
+    public Combatant(String name, int maxHealth, int armorClass, int speed) {
         this.name = name;
         this.maxHealth = maxHealth;
         this.currentHealth = maxHealth;
         this.armorClass = armorClass;
+        this.speed = speed;
+        this.actionEconomy = new ActionEconomy(speed);
 
         for (Stats stat : Stats.values()) {
             stats.put(stat, 10); // Default value for all stats
         }
     }
+
+   public Combatant(String name, int maxHealth, int armorClass) {
+    this(name, maxHealth, armorClass, 6);
+}
+
 
     public int getModifier(Stats stat) {
         return Math.floorDiv(stats.get(stat)-10, 2);
@@ -50,8 +59,18 @@ public abstract class Combatant {
         }
     }
 
-    public abstract void takeTurn(Combatant target);
+    public boolean isAlive() {
+        return this.currentHealth > 0;
+    }
     
+    public String getName() {return name;}
+    public int getMaxHealth() {return maxHealth;}
+    public int getCurrentHealth() {return currentHealth;}
+    public int getArmorClass() {return armorClass;}
+    public int getSpeed() {return speed;}
+    public ActionEconomy getActionEconomy() {return actionEconomy;}
+
+
     protected abstract void onDeath();
     
 }
