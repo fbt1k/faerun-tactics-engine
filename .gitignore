@@ -1,5 +1,5 @@
 .vscode/
-pom.xml
+
 target/
 *.iml
 *.class
