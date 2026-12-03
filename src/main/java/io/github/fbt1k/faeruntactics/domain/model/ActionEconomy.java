@@ -3,18 +3,20 @@ package io.github.fbt1k.faeruntactics.domain.model;
  * ActionEconomy 
  * main action, bonus action, reaction, remaining movement
  */
-public class ActionEconomy {
+public final class ActionEconomy {
     protected  boolean  mainAction;
     protected  boolean  bonusAction;
     protected boolean reaction;
     private int remainingMovement;
 
-
-    public ActionEconomy(int mainAction, int bonusAction, int reaction, int remainingMovement) {
+    public ActionEconomy(int speed) {
+        resetForNewTurn(speed);
+    }
+    public void resetForNewTurn(int speed) {
         this.mainAction = true;
         this.bonusAction = true;
         this.reaction = true;
-        this.remainingMovement = MaxSpeed;
+        this.remainingMovement = speed;
     }
 
     public boolean isMainAction() {
@@ -43,11 +45,11 @@ public class ActionEconomy {
         return true;
     }
 
-    public boolean getRemainingMovement() {
+    public int  getRemainingMovement() {
         return remainingMovement;
     }
 
-    public boolean consumeRemainingMovment(int cells){
+    public boolean consumeRemainingMovement(int cells){
         if(cells > remainingMovement || cells < 0) return false;
         remainingMovement -= cells;
         return true;
