@@ -17,6 +17,6 @@ public enum  TerrarianType {
 
     public int getMovementCost(){return movementCost;}
     public char getAsciiSymbol(){return asciiSymbol;}
-    public boolean isPassavle(){return passable;}
+    public boolean isPassable(){return passable;}
    
 }
