@@ -26,6 +26,7 @@ public abstract class Combatant {
     protected int currentHealth;
     protected int armorClass;
     protected int speed;
+    protected Team team;
 
     protected final Map<Stats, Integer> stats = new HashMap<>();
     protected final ActionEconomy actionEconomy;
@@ -69,7 +70,7 @@ public abstract class Combatant {
     public int getArmorClass() {return armorClass;}
     public int getSpeed() {return speed;}
     public ActionEconomy getActionEconomy() {return actionEconomy;}
-
+    public Team getTeam() { return team; }
 
     protected abstract void onDeath();
     
