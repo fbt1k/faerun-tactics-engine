@@ -38,7 +38,7 @@ public final class ActionEconomy {
     public boolean isReaction() {
         return reaction;
     }
-
+ 
     public boolean consumeReaction() {
         if (!reaction) return false;
         reaction = false;
@@ -60,5 +60,17 @@ public final class ActionEconomy {
             this.remainingMovement += cells;
         }
         
+    }
+    
+    public boolean hasReaction(){
+        return reaction;
+    }
+
+    public boolean hasBonusAction(){
+        return bonusAction;
+    }
+    
+    public boolean hasMainAction(){
+        return mainAction;
     }
 }
