@@ -17,13 +17,12 @@ public class EndTurnCommandHandler {
     public boolean  handle(EndTurnCommand command){
         
 
-        if (engine.getState() != BattleState.AWATING_INPUT 
-            || !Objects.equals(engine.getCurrentCombatant(), command.actor())){
-            return false;
-        }
-        
-        engine.endTurn();
-        return true;
+    if (engine.getState() != BattleState.AWATING_INPUT
+            || !Objects.equals(engine.getCurrentCombatant(), command.actor())) {
+        return false;
+    }
+    engine.endTurn();
+    return true;
 
     }
 
