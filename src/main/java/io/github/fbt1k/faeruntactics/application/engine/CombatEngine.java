@@ -60,6 +60,11 @@ public class CombatEngine {
         }
     }
 
+    public void checkBattleOver() {
+        this.state = isBattleOver() ? BattleState.BATTLE_OVER : this.state;
+    }
+
+
     public Combatant getCurrentCombatant(){
         if (turnOrder == null || turnOrder.isEmpty()){
             return null;
