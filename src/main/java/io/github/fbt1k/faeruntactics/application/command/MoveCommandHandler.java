@@ -6,11 +6,16 @@ import java.util.Optional;
 
 import io.github.fbt1k.faeruntactics.application.engine.BattleState;
 import io.github.fbt1k.faeruntactics.application.engine.CombatEngine;
+import io.github.fbt1k.faeruntactics.application.port.EventPublisher;
+import io.github.fbt1k.faeruntactics.domain.event.ActionRejectedEvent;
+import io.github.fbt1k.faeruntactics.domain.event.AttackResolverEvent;
+import io.github.fbt1k.faeruntactics.domain.event.CombatantMovedEvent;
 import io.github.fbt1k.faeruntactics.domain.grid.BattleArena;
 import io.github.fbt1k.faeruntactics.domain.grid.Position;
 import io.github.fbt1k.faeruntactics.domain.grid.ThreatZoneEvaluator;
 import io.github.fbt1k.faeruntactics.domain.model.Combatant;
 import io.github.fbt1k.faeruntactics.domain.rules.AttackResolver;
+import io.github.fbt1k.faeruntactics.domain.rules.AttackResult;
 import io.github.fbt1k.faeruntactics.domain.rules.dice.RollMode;
 
 public class MoveCommandHandler {
@@ -19,16 +24,19 @@ public class MoveCommandHandler {
     private final BattleArena arena;
     private final ThreatZoneEvaluator threatZoneEvaluator;
     private final AttackResolver attackResolver;
+    private final EventPublisher eventPublisher;
 
     public MoveCommandHandler(
             CombatEngine engine,
             BattleArena arena,
             ThreatZoneEvaluator threatZoneEvaluator,
-            AttackResolver attackResolver) {
+            AttackResolver attackResolver,
+            EventPublisher eventPublisher) {
         this.engine = engine;
         this.arena = arena;
         this.threatZoneEvaluator = threatZoneEvaluator;
         this.attackResolver = attackResolver;
+        this.eventPublisher = eventPublisher;
     }
 
     public boolean handle(MoveCommand command) {
@@ -52,11 +60,13 @@ public class MoveCommandHandler {
             return false;
         }
         if (!arena.isWalkable(targetPosition)) {
+            eventPublisher.publish(new ActionRejectedEvent(actor, "Paht is blocked"));
             return false;
         }
 
         int moveCost = arena.getTerrain(targetPosition).getMovementCost();
         if (!actor.getActionEconomy().consumeRemainingMovement(moveCost)) {
+            eventPublisher.publish(new ActionRejectedEvent(actor, "Not enough movement"));
             return false;
         }
 
@@ -68,7 +78,8 @@ public class MoveCommandHandler {
             }
             enemy.getActionEconomy().consumeReaction();
 
-            attackResolver.resolveAttack(enemy, actor, Combatant.Stats.STRENGTH, RollMode.NORMAL, 1, 6);
+            AttackResult result = attackResolver.resolveAttack(enemy, actor, Combatant.Stats.STRENGTH, RollMode.NORMAL, 1, 6);
+            eventPublisher.publish(new AttackResolverEvent(enemy, actor, result, true));
 
             if (!actor.isAlive()) {
                 engine.checkBattleOver();
@@ -79,6 +90,7 @@ public class MoveCommandHandler {
             return true;
         }
         arena.placeCombatant(actor, targetPosition);
+        eventPublisher.publish(new CombatantMovedEvent(actor, from, targetPosition));
 
         return true;
 

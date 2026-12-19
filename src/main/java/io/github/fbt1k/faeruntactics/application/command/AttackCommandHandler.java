@@ -5,6 +5,9 @@ import java.util.Optional;
 
 import io.github.fbt1k.faeruntactics.application.engine.BattleState;
 import io.github.fbt1k.faeruntactics.application.engine.CombatEngine;
+import io.github.fbt1k.faeruntactics.application.port.EventPublisher;
+import io.github.fbt1k.faeruntactics.domain.event.ActionRejectedEvent;
+import io.github.fbt1k.faeruntactics.domain.event.AttackResolverEvent;
 import io.github.fbt1k.faeruntactics.domain.grid.BattleArena;
 import io.github.fbt1k.faeruntactics.domain.grid.Position;
 import io.github.fbt1k.faeruntactics.domain.model.Combatant;
@@ -16,12 +19,13 @@ public class AttackCommandHandler {
     private final CombatEngine engine;
     private final BattleArena arena;
     private final AttackResolver attackResolver;
-    
+    private final EventPublisher eventPublisher;
 
-    public AttackCommandHandler(CombatEngine engine, BattleArena arena, AttackResolver attackResolver){
+    public AttackCommandHandler(CombatEngine engine, BattleArena arena, AttackResolver attackResolver, EventPublisher eventPublisher){
         this.engine = engine;
         this.arena = arena;
         this.attackResolver = attackResolver;
+        this.eventPublisher = eventPublisher;
     }
     
     public Optional<AttackResult> handle(AttackCommand command){
@@ -35,12 +39,14 @@ public class AttackCommandHandler {
             || !target.isAlive()
             || !isInRange(attacker, target)
             || !attacker.getActionEconomy().hasMainAction()) {
+        eventPublisher.publish(new ActionRejectedEvent(attacker, "Cannot attack"));
         return Optional.empty();
     }
 
         
         attacker.getActionEconomy().consumeMainAction();
         AttackResult result = attackResolver.resolveAttack(attacker, target, Combatant.Stats.STRENGTH, RollMode.NORMAL, 1, 6);
+        eventPublisher.publish(new AttackResolverEvent(attacker, target, result, false));
 
         return Optional.of(result);
 

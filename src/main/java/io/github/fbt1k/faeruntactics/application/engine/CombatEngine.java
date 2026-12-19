@@ -3,6 +3,8 @@ package io.github.fbt1k.faeruntactics.application.engine;
 import java.util.Comparator;
 import java.util.List;
 
+import io.github.fbt1k.faeruntactics.application.port.EventPublisher;
+import io.github.fbt1k.faeruntactics.domain.event.TurnStartedEvent;
 import io.github.fbt1k.faeruntactics.domain.grid.BattleArena;
 import io.github.fbt1k.faeruntactics.domain.model.Combatant;
 import io.github.fbt1k.faeruntactics.domain.model.Combatant.Stats;
@@ -17,13 +19,15 @@ public class CombatEngine {
     private List<InitiativeEntry> turnOrder;
     private int currentTurnIndex;
     private int round;
+    private final EventPublisher eventPublisher;
 
-    public CombatEngine(DiceRoller diceRoller, BattleArena arena){
+    public CombatEngine(DiceRoller diceRoller, BattleArena arena, EventPublisher eventPublisher){
         this.arena = arena;
         this.diceRoller = diceRoller;
         this.state = BattleState.INITIATIVE_ROLL;
         this.currentTurnIndex = 0;
         this.round = 1;
+        this.eventPublisher = eventPublisher;
     }
 
     public void startBattle(){
@@ -45,6 +49,7 @@ public class CombatEngine {
         }
         combatant.getActionEconomy().resetForNewTurn(combatant.getSpeed());
         state = BattleState.AWATING_INPUT;
+        eventPublisher.publish(new TurnStartedEvent(combatant, round));
     }
 
     public void endTurn(){
