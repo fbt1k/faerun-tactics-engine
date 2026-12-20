@@ -20,7 +20,7 @@ public final class BattleArena {
     private final TerrainType[][] terrainGrid;
     private final Map<Combatant, Position> combatantPositions = new HashMap<>();
 
-    private BattleArena(int width, int height) {
+    public BattleArena(int width, int height) {
         if (width < 1 || height < 1 ){
             throw new IllegalArgumentException("Arena dimensions must be positive");
         }
