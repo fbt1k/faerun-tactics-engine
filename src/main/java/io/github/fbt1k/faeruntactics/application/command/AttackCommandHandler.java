@@ -32,16 +32,25 @@ public class AttackCommandHandler {
         Combatant attacker = command.attacker();
         Combatant target  = command.target();
 
-    if (engine.getState() != BattleState.AWATING_INPUT
-            || !Objects.equals(engine.getCurrentCombatant(), attacker)
-            || attacker.equals(target)
-            || !attacker.isAlive()
-            || !target.isAlive()
-            || !isInRange(attacker, target)
-            || !attacker.getActionEconomy().hasMainAction()) {
-        eventPublisher.publish(new ActionRejectedEvent(attacker, "Cannot attack"));
-        return Optional.empty();
-    }
+        if (engine.getState() != BattleState.AWATING_INPUT
+                || !Objects.equals(engine.getCurrentCombatant(), attacker)) {
+            return rejectAttack(attacker, "It is not your turn");
+        }
+        if (!attacker.isAlive()) {
+            return rejectAttack(attacker, "You are dead");
+        }
+        if (!target.isAlive()) {
+            return rejectAttack(attacker, "The target is dead");
+        }
+        if (attacker.equals(target)) {
+            return rejectAttack(attacker, "You cannot attack yourself");
+        }
+        if (!isInRange(attacker, target)) {
+            return rejectAttack(attacker, "The target is out of range");
+        }
+        if (!attacker.getActionEconomy().hasMainAction()) {
+            return rejectAttack(attacker, "Not enough action");
+        }
 
         
         attacker.getActionEconomy().consumeMainAction();
@@ -51,6 +60,12 @@ public class AttackCommandHandler {
         return Optional.of(result);
 
     }
+
+    private Optional<AttackResult> rejectAttack(Combatant attacker, String reason) {
+        eventPublisher.publish(new ActionRejectedEvent(attacker, reason));
+        return Optional.empty();
+    }
+
     private boolean  isInRange(Combatant attacker, Combatant target){
         Optional<Position> attackerPos = arena.getPosition(attacker);
         Optional<Position> targetPos = arena.getPosition(target);
