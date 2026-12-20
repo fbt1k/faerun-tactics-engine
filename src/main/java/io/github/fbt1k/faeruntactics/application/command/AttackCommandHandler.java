@@ -32,7 +32,7 @@ public class AttackCommandHandler {
         Combatant attacker = command.attacker();
         Combatant target  = command.target();
 
-        if (engine.getState() != BattleState.AWATING_INPUT
+        if (engine.getState() != BattleState.AWAITING_INPUT
                 || !Objects.equals(engine.getCurrentCombatant(), attacker)) {
             return rejectAttack(attacker, "It is not your turn");
         }

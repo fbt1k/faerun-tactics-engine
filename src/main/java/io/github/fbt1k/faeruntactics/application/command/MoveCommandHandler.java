@@ -49,7 +49,7 @@ public class MoveCommandHandler {
         }
         Position from = fromOpt.get();
 
-        boolean actorCanAct = engine.getState() == BattleState.AWATING_INPUT
+        boolean actorCanAct = engine.getState() == BattleState.AWAITING_INPUT
                 && actor.isAlive()
                 && Objects.equals(engine.getCurrentCombatant(), actor);
         if (!actorCanAct) {

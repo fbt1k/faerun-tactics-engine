@@ -48,7 +48,7 @@ public class CombatEngine {
             return;
         }
         combatant.getActionEconomy().resetForNewTurn(combatant.getSpeed());
-        state = BattleState.AWATING_INPUT;
+        state = BattleState.AWAITING_INPUT;
         eventPublisher.publish(new TurnStartedEvent(combatant, round));
     }
 

@@ -17,7 +17,7 @@ public class EndTurnCommandHandler {
     public boolean  handle(EndTurnCommand command){
         
 
-    if (engine.getState() != BattleState.AWATING_INPUT
+    if (engine.getState() != BattleState.AWAITING_INPUT
             || !Objects.equals(engine.getCurrentCombatant(), command.actor())) {
         return false;
     }
