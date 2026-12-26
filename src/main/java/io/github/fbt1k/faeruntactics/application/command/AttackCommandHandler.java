@@ -29,6 +29,12 @@ public class AttackCommandHandler {
     }
     
     public Optional<AttackResult> handle(AttackCommand command){
+        if (command == null
+                || command.attacker() == null
+                || command.target() == null) {
+            return Optional.empty();
+        }
+
         Combatant attacker = command.attacker();
         Combatant target  = command.target();
 
@@ -45,39 +51,44 @@ public class AttackCommandHandler {
         if (attacker.equals(target)) {
             return rejectAttack(attacker, "You cannot attack yourself");
         }
-        if (!isInRange(attacker, target)) {
+
+        Optional<Position> attackerPosOpt = arena.getPosition(attacker);
+        Optional<Position> targetPosOpt = arena.getPosition(target);
+        
+        if (attackerPosOpt.isEmpty() || targetPosOpt.isEmpty()) {
+            return rejectAttack(attacker, "Combatant is not on the arena");
+        }
+
+        Position attackerPos = attackerPosOpt.get();
+        Position targetPos = targetPosOpt.get();
+
+        if (attackerPos.distanceTo(targetPos) != 1) {
             return rejectAttack(attacker, "The target is out of range");
         }
+
         if (!attacker.getActionEconomy().hasMainAction()) {
             return rejectAttack(attacker, "Not enough action");
         }
-
-        
+            
+        attacker.turnTo(attackerPos.directionTo(targetPos));
         attacker.getActionEconomy().consumeMainAction();
-        AttackResult result = attackResolver.resolveAttack(attacker, target, Combatant.Stats.STRENGTH, RollMode.NORMAL, 1, 6);
+
+        AttackResult result = attackResolver.resolveAttack(
+                attacker, target, Combatant.Stats.STRENGTH, RollMode.NORMAL, 1, 6
+        );
         eventPublisher.publish(new AttackResolverEvent(attacker, target, result, false));
+        checkBattleOver();
 
         return Optional.of(result);
 
-    }
 
+    }
     private Optional<AttackResult> rejectAttack(Combatant attacker, String reason) {
         eventPublisher.publish(new ActionRejectedEvent(attacker, reason));
         return Optional.empty();
     }
 
-    private boolean  isInRange(Combatant attacker, Combatant target){
-        Optional<Position> attackerPos = arena.getPosition(attacker);
-        Optional<Position> targetPos = arena.getPosition(target);
-
-        if (attackerPos.isEmpty() || targetPos.isEmpty()) {
-            return false;
-        }
-
-        return attackerPos.get().distanceTo(targetPos.get()) <= 1;
-
-    }
-
+    
     public void checkBattleOver() {
         engine.checkBattleOver();
     }
