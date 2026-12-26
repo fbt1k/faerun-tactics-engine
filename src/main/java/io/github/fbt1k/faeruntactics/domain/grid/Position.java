@@ -8,4 +8,11 @@ public record Position(int x, int y) {
         int dy = Math.abs(this.y - other.y);
         return Math.max(dx, dy);
     }
+
+    public Direction directionTo(Position other) {
+        int dx = other.x - this.x;
+        int dy = other.y - this.y;
+        return Direction.fromDelta(dx, dy);
+    }
+
 }
