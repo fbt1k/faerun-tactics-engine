@@ -2,6 +2,8 @@ package io.github.fbt1k.faeruntactics.domain.model;
 
 import java.util.HashMap;
 import java.util.Map;
+
+import  io.github.fbt1k.faeruntactics.domain.grid.Direction;
 /**
  * 
  * Combatant base unit hero/enemy/monster
@@ -27,25 +29,27 @@ public abstract class Combatant {
     protected int armorClass;
     protected int speed;
     protected Team team;
+    protected Direction facing;
 
     protected final Map<Stats, Integer> stats = new HashMap<>();
     protected final ActionEconomy actionEconomy;
 
-    public Combatant(String name, int maxHealth, int armorClass, int speed) {
+    public Combatant(String name, int maxHealth, int armorClass, int speed, Direction facing) {
         this.name = name;
         this.maxHealth = maxHealth;
         this.currentHealth = maxHealth;
         this.armorClass = armorClass;
         this.speed = speed;
         this.actionEconomy = new ActionEconomy(speed);
+        this.facing = Direction.NORTH;
 
         for (Stats stat : Stats.values()) {
             stats.put(stat, 10); // Default value for all stats
         }
     }
 
-   public Combatant(String name, int maxHealth, int armorClass) {
-    this(name, maxHealth, armorClass, 6);
+   public Combatant(String name, int maxHealth, int armorClass, Direction facing) {
+    this(name, maxHealth, armorClass, 6, facing);
 }
 
 
@@ -58,6 +62,10 @@ public abstract class Combatant {
         if (this.currentHealth == 0) {
             onDeath();
         }
+    }
+
+    public void turnTo(Direction facing){
+        this.facing = facing;
     }
 
     public boolean isAlive() {
