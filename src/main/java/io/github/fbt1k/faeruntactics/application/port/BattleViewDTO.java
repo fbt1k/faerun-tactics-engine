@@ -2,10 +2,7 @@ package io.github.fbt1k.faeruntactics.application.port;
 
 import java.util.List;
 
-/**
- * Снимок боя для UI. map: строки арены, '#' стена, '.' пол, ' ' не разведано.
- * Всё игровое (дистанция, угроза, доступность действий) считает движок.
- */
+
 public record BattleViewDTO(
         List<String> map, List<Fighter> fighters, int activeIndex, int round,
         List<String> log, List<Action> actions) {

@@ -3,14 +3,12 @@ package io.github.fbt1k.faeruntactics.presentation.console;
 import com.googlecode.lanterna.input.KeyStroke;
 import com.googlecode.lanterna.input.KeyType;
 
-/** Только UI-состояние: режим левой панели, цель и камера. */
 public final class UIState {
     public enum Mode { PORTRAIT_MODE, MAP_MODE }
 
     Mode mode = Mode.PORTRAIT_MODE;
     int target;
 
-    /** Камера одной карты: сдвигается, когда боец подходит к краю окна. */
     static final class Camera {
         int x, y;
 
@@ -30,10 +28,9 @@ public final class UIState {
 
     public Mode mode() { return mode; }
 
-    /** Индекс выбранного врага среди живых врагов. */
+    
     public int target() { return target; }
 
-    /** true, если клавиша обработана в UI и движку её передавать не нужно. */
     public boolean handle(KeyStroke key) {
         if (key.getKeyType() == KeyType.Tab) {
             target++;
