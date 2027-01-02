@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: faerun-tactics-engine
+  main:
+    banner-mode: off
+    web-application-type: none
+    log-startup-info: false
+
+logging:
+  level:
+    root: ERROR
+  file:
+    name: logs/faerun-tactics.log
